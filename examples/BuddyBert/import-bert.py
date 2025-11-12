@@ -34,9 +34,9 @@ from transformers import BertForSequenceClassification, BertTokenizer
 # Parse command-line arguments
 parser = argparse.ArgumentParser(description="BERT model AOT importer")
 parser.add_argument(
-    "--output-dir", 
-    type=str, 
-    default="./", 
+    "--output-dir",
+    type=str,
+    default="./",
     help="Directory to save output files"
 )
 args = parser.parse_args()
@@ -48,6 +48,11 @@ os.makedirs(output_dir, exist_ok=True)
 model = BertForSequenceClassification.from_pretrained(
     "bhadresh-savani/bert-base-uncased-emotion"
 )
+
+# torch开启推理模式
+# 关闭"dropout", 使用batchnorm的训练均值和方差
+# model.train(), 开启训练模式, 启用 dropout、batchnorm 的统计更新(默认模式)
+
 model.eval()
 dynamo_compiler = DynamoCompiler(
     primary_registry=tosa.ops_registry,
@@ -62,6 +67,9 @@ inputs = {
     "token_type_ids": torch.tensor([[0 for _ in range(5)]], dtype=torch.int64),
     "attention_mask": torch.tensor([[1 for _ in range(5)]], dtype=torch.int64),
 }
+
+# with torch.no_grad(): 是一个上下文管理器，用来在其作用域内临时关闭 Autograd(自动求导)
+# 在该块内执行的张量运算不会构建计算图，从而节省内存和计算资源，适用于推理阶段
 with torch.no_grad():
     graphs = dynamo_compiler.importer(model, **inputs)
 

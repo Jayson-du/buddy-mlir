@@ -103,6 +103,14 @@ class DynamoCompiler:
         self._imported_graphs = []
         self._ops_registry = {}
         self._imported_params = {}
+        # 用内置的 type() 函数在运行时动态创建一个类
+        # * 第一个参数"Config" 新类的名字
+        # * 第二个参数"()": 基类元组(空元组表示没有继承任何类)
+        # * 第三个参数"{"decode_with_cache": False}": 类属性和方法的字典(把这些键值对添加为类的属性)
+        # 等价于:
+        # class Config:
+        #   decode_with_cache = False
+        # 然后创建一个 Config 类的实例赋值给 self._model_config
         self._model_config = type("Config", (), {"decode_with_cache": False})
         self._ops_registry.update(math_ops_registry)
         self._ops_registry.update(linalg_ops_registry)
@@ -410,7 +418,8 @@ class DynamoCompiler:
                         gm_node.insert_arg(len(gm_node.args), value)
                         val = gm_node.meta.get("val")
                         node_shape = val.shape
-                        node_dtype = self._torch_dtype_translate(str(val.dtype))
+                        node_dtype = self._torch_dtype_translate(
+                            str(val.dtype))
                         buddy_node = self._create_node(
                             "_tensor_constant",
                             gm_node.name,
@@ -437,11 +446,13 @@ class DynamoCompiler:
                     elif num_returns > 1:
                         node_dtype = tuple(
                             [
-                                self._torch_dtype_translate(str(val_item.dtype))
+                                self._torch_dtype_translate(
+                                    str(val_item.dtype))
                                 for val_item in val
                             ]
                         )
-                        node_shape = tuple([val_item.shape for val_item in val])
+                        node_shape = tuple(
+                            [val_item.shape for val_item in val])
                     else:
                         raise RuntimeError("Zero returns is not supported.")
 
@@ -557,9 +568,11 @@ class DynamoCompiler:
         graph.compile()
         # Collect dependency libraries.
         lib_extension = get_lib_extension()
-        lib_names = ["libmlir_runner_utils", "libmlir_c_runner_utils", "libomp"]
+        lib_names = ["libmlir_runner_utils",
+                     "libmlir_c_runner_utils", "libomp"]
         path_prefix = os.path.dirname(os.path.abspath(__file__))
-        lib_base_path = os.path.join(path_prefix, "../../../../llvm/build/lib/")
+        lib_base_path = os.path.join(
+            path_prefix, "../../../../llvm/build/lib/")
         lib_base_path = os.path.abspath(lib_base_path)
         shared_libs = [
             os.path.join(lib_base_path, lib_name + lib_extension)

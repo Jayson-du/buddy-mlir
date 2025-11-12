@@ -146,6 +146,29 @@ class Graph:
     def body(self):
         return self._body
 
+    # @body.setter 是与 @property 配合使用的装饰器，用来定义属性的“写入”（setter）方法。
+    # 当类中有一个用 @property 定义的只读属性（getter）后，你可以用 @<propname>.setter 来提供赋值时的处理逻辑。
+    # 赋值时的调用语义：执行 obj.body = value 会调用由 @body.setter 定义的方法，而不是直接修改实例字典。
+    # class Message:
+    #     def __init__(self, text: str):
+    #         self._body = text  # 后备字段（私有约定）
+
+    #     @property
+    #     def body(self) -> str:
+    #         # getter：通过 obj.body 读取
+    #         return self._body
+
+    #     @body.setter
+    #     def body(self, value: str) -> None:
+    #         # setter：通过 obj.body = value 触发
+    #         if not isinstance(value, str):
+    #             raise TypeError("body 必须是字符串")
+    #         self._body = value
+
+    # m = Message("hello")
+    # print(m.body)   # 调用 getter，输出 "hello"
+    # m.body = "hi"   # 调用 setter，赋新值
+    # @body.deleter：定义删除行为（del obj.body 时调用）。
     @body.setter
     def body(self, new_body):
         self._body = new_body
